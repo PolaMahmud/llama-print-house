@@ -1,14 +1,17 @@
-// Network first for pages, so a new version shows at once. Cache is the fallback when offline.
-const CACHE = 'llama-v1';
-const CORE = ['./', 'manifest.webmanifest', 'img/llama-logo-v1.webp', 'icons/llama-v1-192.png'];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+// Pages always come from the network first, so a new version shows at once. The saved copy is only for when there is no internet.
+// scripts/finish.mjs fills in VERSION and SHELL after each build.
+const VERSION = '98e24062b2', SHELL = ["./","manifest.webmanifest","assets/index-Bf_On-oD.css","assets/index-D864qgdF.js"];
+const APP = 'llama-app-' + VERSION, FILES = 'llama-files';
+self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
+const tidy = () => caches.keys().then(k => Promise.all(k.filter(n => n !== APP && n !== FILES).map(n => caches.delete(n))));
+self.addEventListener('activate', e => e.waitUntil(tidy().then(() => self.clients.claim())));
+const saved = (name, key) => caches.open(name).then(c => c.match(key));
+const keep = (name, key, r) => { if (r.ok) { const c = r.clone(); caches.open(name).then(x => x.put(key, c)); } return r; };
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./', c)); } return r; }).catch(() => caches.match('./')));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); } return r; })));
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // prices and orders are never saved here
+  if (e.request.mode === 'navigate') { e.waitUntil(tidy()); e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => keep(APP, './', r)).catch(() => saved(APP, './'))); return; }
+  // Covers, icons and fonts have a new name whenever they change, so a saved one is always right.
+  if (/\.(webp|png|woff2)$/.test(u.pathname)) { e.respondWith(saved(FILES, e.request).then(hit => hit || fetch(e.request).then(r => keep(FILES, e.request, r)))); return; }
+  e.respondWith(saved(APP, e.request).then(hit => hit || fetch(e.request)));
 });
