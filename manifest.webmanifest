@@ -1,0 +1,20 @@
+{
+  "id": "/llama-print-house/",
+  "name": "Llama Print House",
+  "short_name": "Llama",
+  "description": "Name your book, we print it.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4d7bbb",
+  "theme_color": "#4d7bbb",
+  "categories": ["books", "shopping"],
+  "icons": [
+    {"src": "icons/llama-v1-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/llama-v1-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/llama-v1-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/llama-v1-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

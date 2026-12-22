@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llama Print House</title>
+<meta name="description" content="Name your book, we print it. The Llama Print House online store is being built.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4d7bbb">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/llama-v1-48.png">
+<link rel="apple-touch-icon" href="icons/llama-v1-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Llama">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#4d7bbb;color:#fff;font:17px/1.5 Figtree,system-ui,sans-serif;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;padding-bottom:env(safe-area-inset-bottom)}
+.test{background:#17356f;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;text-align:center;font-size:15px}
+main{width:100%;max-width:1040px;margin:auto;padding:28px 24px 40px;display:grid;gap:28px;justify-items:center;text-align:center}
+.logo{width:min(56vw,250px);height:auto;filter:drop-shadow(0 10px 18px rgba(16,32,72,.28));animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+h1{font:400 clamp(34px,9.5vw,60px)/1.08 "Alfa Slab One",Rockwell,Georgia,serif;margin:0 0 12px;text-wrap:balance}
+p{margin:0 auto;max-width:34ch}
+.act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.act a,.act button{font:600 17px/1.2 Figtree,system-ui,sans-serif;min-height:52px;padding:0 24px;border-radius:14px;border:0;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none;transition:transform .15s}
+.act button{background:#fff;color:#17356f}
+.act a{background:#17356f;color:#fff}
+.act :active{transform:scale(.97)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media(min-width:800px){main{grid-template-columns:auto 1fr;gap:64px;text-align:start;align-items:center}.logo{width:360px}p{margin:0}.act{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="test" role="note">This store is being built. You can’t order here yet.</div>
+<main>
+<img class="logo" src="img/llama-logo-v1.webp" width="440" height="436" alt="Llama Print House">
+<div>
+<h1>Name your book, we print it.</h1>
+<p id="msg">The online store is on its way. Until then, order on Instagram.</p>
+<div class="act"><button id="add" type="button" hidden>Install the app</button><a href="https://www.instagram.com/llamaprinthouse/" rel="noopener">Open Instagram</a></div>
+</div>
+</main>
+<script>
+{
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+const add = document.getElementById('add'); let ask;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; add.hidden = false; });
+add.onclick = async () => { add.hidden = true; await ask?.prompt(); ask = null; };
+addEventListener('appinstalled', () => { add.hidden = true; });
+}
+</script>
+</body>
+</html>
