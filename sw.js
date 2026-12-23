@@ -1,6 +1,6 @@
 // Pages always come from the network first, so a new version shows at once. The saved copy is only for when there is no internet.
 // scripts/finish.mjs fills in VERSION and SHELL after each build.
-const VERSION = '621b054c7c', SHELL = ["./","manifest.webmanifest","assets/index-B44ghUfm.css","assets/index-BkhXZsqi.js"];
+const VERSION = '23ebccd044', SHELL = ["./","manifest.webmanifest","assets/index-BxzyCggG.css","assets/index-CNqAcCXy.js"];
 const APP = 'llama-app-' + VERSION, FILES = 'llama-files';
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 const tidy = () => caches.keys().then(k => Promise.all(k.filter(n => n !== APP && n !== FILES).map(n => caches.delete(n))));
