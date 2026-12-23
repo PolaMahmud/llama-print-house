@@ -1,6 +1,6 @@
 // Pages always come from the network first, so a new version shows at once. The saved copy is only for when there is no internet.
 // scripts/finish.mjs fills in VERSION and SHELL after each build.
-const VERSION = '5dd81ee31c', SHELL = ["./","manifest.webmanifest","assets/index-Csmklzif.js","assets/index-yPI7UneV.css"];
+const VERSION = 'c388df3320', SHELL = ["./","manifest.webmanifest","assets/index-BxBTADdQ.js","assets/index-C6bakiaX.css"];
 const APP = 'llama-app-' + VERSION, FILES = 'llama-files';
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 const tidy = () => caches.keys().then(k => Promise.all(k.filter(n => n !== APP && n !== FILES).map(n => caches.delete(n))));
@@ -9,6 +9,8 @@ const saved = (name, key) => caches.open(name).then(c => c.match(key));
 const keep = (name, key, r) => { if (r.ok) { const c = r.clone(); caches.open(name).then(x => x.put(key, c)); } return r; };
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  // Book photos in the shop's own storage also have a new name whenever they change. They are asked for in a way that lets the answer be checked before it is kept.
+  if (e.request.method === 'GET' && u.hostname.endsWith('.supabase.co') && u.pathname.startsWith('/storage/v1/object/public/book-photos/')) { e.respondWith(saved(FILES, u.href).then(hit => hit || fetch(u.href, { mode: 'cors', credentials: 'omit' }).then(r => keep(FILES, u.href, r)))); return; }
   if (e.request.method !== 'GET' || u.origin !== location.origin) return; // prices and orders are never saved here
   if (e.request.mode === 'navigate') { e.waitUntil(tidy()); e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => keep(APP, './', r)).catch(() => saved(APP, './'))); return; }
   // Covers, icons and fonts have a new name whenever they change, so a saved one is always right.
