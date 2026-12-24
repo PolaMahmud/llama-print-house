@@ -1,6 +1,6 @@
 // Pages always come from the network first, so a new version shows at once. The saved copy is only for when there is no internet.
 // scripts/finish.mjs fills in VERSION and SHELL after each build.
-const VERSION = '2b6de03d07', SHELL = ["./","manifest.webmanifest","assets/index-BxzyCggG.css","assets/index-CZsw053V.js"];
+const VERSION = 'cb77900acd', SHELL = ["./","manifest.webmanifest","assets/index-B6ohABVn.js","assets/index-DmkVtRYJ.css"];
 const APP = 'llama-app-' + VERSION, FILES = 'llama-files';
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 const tidy = () => caches.keys().then(k => Promise.all(k.filter(n => n !== APP && n !== FILES).map(n => caches.delete(n))));
@@ -17,3 +17,8 @@ self.addEventListener('fetch', e => {
   if (/\.(webp|png|woff2)$/.test(u.pathname)) { e.respondWith(saved(FILES, e.request).then(hit => hit || fetch(e.request).then(r => keep(FILES, e.request, r)))); return; }
   e.respondWith(saved(APP, e.request).then(hit => hit || fetch(e.request)));
 });
+// A new order, sent by the "alert" function. The words come with it, in this phone's language. Android shows nothing of the shop if a push has no notice, so there is always one.
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch { /* the plain notice below */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'Llama Print House', { body: d.body || '', tag: d.tag || 'llama', lang: d.lang, dir: d.dir || 'auto', icon: 'icons/llama-v2-192.png', badge: 'icons/llama-badge-v1.png', vibrate: [120, 60, 120], data: { to: /^[a-z-]+$/.test(d.to) ? d.to : 'admin' } })); });
+self.addEventListener('notificationclick', e => { e.notification.close(); const to = e.notification.data?.to || 'admin';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async l => { const c = l.find(x => x.url.startsWith(self.registration.scope)); if (!c) return self.clients.openWindow('./#' + to); await c.focus().catch(() => {}); c.postMessage({ go: to }); })); });
